@@ -1,9 +1,9 @@
-# 07-routing-nextjs
+# 08-zustand
 
-Homework 7 for the "React and client-side SPA architecture" course: the
-Next.js NoteHub app from homework 6 with advanced App Router routing — a
-not-found page, filtering notes by tag through parallel routes and a note
-preview in a modal through intercepting routes.
+Homework 8 for the "React and client-side SPA architecture" course, the final
+version of NoteHub. On top of homework 7 it adds SEO metadata and Open Graph
+tags for every important page, the Roboto font, a separate page for creating a
+note and a draft of that note that is saved as you type with Zustand.
 
 Live demo: VERCEL_URL
 
@@ -11,8 +11,10 @@ Live demo: VERCEL_URL
 
 - Next.js 16 (App Router), React 19, TypeScript
 - TanStack Query (server prefetch + hydration, client queries and mutations)
-- `axios`, Formik + Yup, `use-debounce`, `react-paginate`, `react-hot-toast`
-- CSS Modules and `modern-normalize`; ESLint and Prettier
+- Zustand with the `persist` middleware for the note draft
+- `axios`, Yup, `use-debounce`, `react-paginate`, `react-hot-toast`
+- `next/font/google` (Roboto), CSS Modules, `modern-normalize`; ESLint and
+  Prettier
 
 ## Running locally
 
@@ -27,58 +29,72 @@ npm run dev
 
 Other scripts: `npm run build`, `npm start`, `npm run lint`, `npm run format`.
 
-## Routing
+## What is new in homework 8
 
-| Route                 | What it shows                                                               |
-| --------------------- | --------------------------------------------------------------------------- |
-| `/`                   | about NoteHub                                                               |
-| `/notes`              | redirects to `/notes/filter/all`                                            |
-| `/notes/filter/all`   | all notes, with search, pagination and "Create note +"                      |
-| `/notes/filter/{tag}` | the notes with one tag: `Todo`, `Work`, `Personal`, `Meeting`, `Shopping`   |
-| `/notes/[id]`         | from a link inside the app: a preview modal; opened directly: the full page |
-| anything else         | "404 - Page not found" (`app/not-found.tsx`)                                |
+### SEO and Open Graph
 
-### Filtering by tag: parallel routes
+| Page                          | How                                     | Title example             |
+| ----------------------------- | --------------------------------------- | ------------------------- |
+| every page (`app/layout.tsx`) | `metadata`                              | NoteHub                   |
+| `app/not-found.tsx`           | `metadata`                              | Page not found \| NoteHub |
+| `/notes/filter/[...slug]`     | `generateMetadata` from the filter      | Work notes \| NoteHub     |
+| `/notes/[id]`                 | `generateMetadata` from the note itself | (note title) \| NoteHub   |
+| `/notes/action/create`        | `metadata`                              | Create note \| NoteHub    |
 
-`app/notes/filter/layout.tsx` renders two slots side by side: `@sidebar`
-(the tag menu, `SidebarNotes`) and `children` (the notes). The notes come from
-the catch-all route `app/notes/filter/[...slug]/page.tsx`. A click on a tag
-changes the URL and only the notes slot; the menu and the rest of the page
-stay as they are. The backend has no `all` tag and no endpoint for the list of
-tags, so the list is defined in `lib/constants.ts` and the `all` filter simply
-sends no `tag` parameter. An unknown tag shows the 404 page.
+Each one sets `title`, `description` and Open Graph `title`, `description`,
+`url` and `images` (the course's NoteHub image). URLs are absolute: on Vercel
+they use the production domain (`VERCEL_PROJECT_PRODUCTION_URL`), locally
+`http://localhost:3000`. The note description is the beginning of the note's
+content.
 
-### Note preview: intercepting routes
+### Roboto
 
-The root layout has a `@modal` slot. During client-side navigation,
-`app/@modal/(.)notes/[id]/page.tsx` intercepts `/notes/[id]`: it prefetches the
-note on the server and shows `NotePreview` inside `Modal` over the current
-list, which stays in the background. Closing the modal (a backdrop click,
-Escape or "← Back") calls `router.back()`, so you return to the exact filter you
-came from, e.g. `/notes/filter/Work`. Opening `/notes/[id]` directly (or
-refreshing) renders the full note page instead. `@modal/default.tsx` and
-`@modal/[...catchAll]` render nothing when no note is open.
+`app/layout.tsx` loads Roboto with `next/font/google` (`weight`, `variable:
+"--font-roboto"`, `display: "swap"`, `subsets`), and `globals.css` uses it for
+the whole app.
+
+### Creating a note on its own page
+
+"Create note +" in the notes list is now a link to `/notes/action/create`
+(`CreateNote` page), so the create-note modal is gone. `NoteForm` keeps its
+markup but no longer uses Formik: it is a plain HTML form submitted through a
+React Form Action (`action={handleSubmit}`). Validation still uses Yup: the
+title is 3 to 50 characters and required, the content at most 500 characters,
+the tag one of Todo, Work, Personal, Meeting, Shopping.
+
+### The draft
+
+`lib/store/noteStore.ts` is a Zustand store with `draft` (`title`, `content`,
+`tag`), `setDraft(note)` and `clearDraft()`; the initial draft is
+`{ title: "", content: "", tag: "Todo" }`. It is persisted to `localStorage`
+with the `persist` middleware.
+
+- Every field writes to the draft on `onChange`, so nothing typed is lost.
+- Opening `/notes/action/create` again, or reloading it, restores the draft.
+- **Cancel** goes back to the previous page and keeps the draft.
+- A note created successfully clears the draft and goes back to the previous
+  page (or to the notes list if the form was opened directly).
+- The store is rehydrated after the form mounts, so the server-rendered form
+  and the first render in the browser match.
 
 ## Structure
 
 ```
 app/
-├── layout.tsx (with @modal), page.tsx, not-found.tsx, loading.tsx
-├── @modal/   default.tsx, [...catchAll]/, (.)notes/[id]/ (NotePreview)
+├── layout.tsx (metadata, Roboto, @modal), page.tsx, not-found.tsx, loading.tsx
+├── @modal/(.)notes/[id]/   note preview modal (intercepting route)
 └── notes/
-    ├── page.tsx (redirect), error.tsx, NoteDetails.client.tsx, [id]/
-    └── filter/
-        ├── layout.tsx, LayoutNotes.module.css
-        ├── @sidebar/  default.tsx, SidebarNotes.tsx
-        └── [...slug]/ page.tsx, Notes.client.tsx
+    ├── action/create/       CreateNote page
+    ├── filter/              @sidebar tag menu + [...slug] notes list
+    └── [id]/                full note page
 components/   Header, Footer, TanStackProvider, NoteList, NoteForm, Modal,
               Pagination, SearchBox
-lib/api/      api.ts (axios instance), notes.ts (fetchNotes with tag,
-              fetchNoteById, createNote, deleteNote)
-lib/          constants.ts (tags, page size), formatDate.ts
+lib/api/      api.ts, notes.ts
+lib/store/    noteStore.ts
+lib/          constants.ts, formatDate.ts, seo.ts
 types/        note.ts
 ```
 
 The styles come from the course's
 [react-notehub-styles](https://github.com/goitacademy/react-notehub-styles)
-repository (branch `hw-07`).
+repository (branch `hw-08`).
