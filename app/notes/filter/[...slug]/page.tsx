@@ -5,7 +5,7 @@ import {
   HydrationBoundary,
   QueryClient,
 } from "@tanstack/react-query";
-import { fetchNotes } from "@/lib/api/notes";
+import { fetchNotes } from "@/lib/api";
 import { ALL_NOTES_FILTER, NOTE_TAGS, NOTES_PER_PAGE } from "@/lib/constants";
 import type { NoteTag } from "@/types/note";
 import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";

@@ -85,13 +85,12 @@ app/
 ├── @modal/(.)notes/[id]/   note preview modal (intercepting route)
 └── notes/
     ├── action/create/       CreateNote page
-    ├── filter/              @sidebar tag menu + [...slug] notes list
-    └── [id]/                full note page
+    ├── filter/              @sidebar tag menu + [...slug] notes list and error.tsx
+    └── [id]/                full note page (page.tsx, NoteDetails.client.tsx)
 components/   Header, Footer, TanStackProvider, NoteList, NoteForm, Modal,
               Pagination, SearchBox
-lib/api/      api.ts, notes.ts
 lib/store/    noteStore.ts
-lib/          constants.ts, formatDate.ts, seo.ts
+lib/          api.ts, constants.ts, formatDate.ts, seo.ts
 types/        note.ts
 ```
 

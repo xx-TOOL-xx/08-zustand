@@ -1,6 +1,13 @@
-import type { AxiosResponse } from "axios";
+import axios, { type AxiosResponse } from "axios";
 import type { NewNote, Note, NoteTag } from "@/types/note";
-import { api } from "./api";
+
+/** The NoteHub backend, with the personal token sent on every request. */
+const api = axios.create({
+  baseURL: "https://notehub-public.goit.study/api",
+  headers: {
+    Authorization: `Bearer ${process.env.NEXT_PUBLIC_NOTEHUB_TOKEN}`,
+  },
+});
 
 export interface FetchNotesParams {
   page: number;

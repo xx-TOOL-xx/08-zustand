@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { fetchNoteById } from "@/lib/api/notes";
+import { fetchNoteById } from "@/lib/api";
 import { formatDate } from "@/lib/formatDate";
 import { ALL_NOTES_FILTER } from "@/lib/constants";
 import css from "./NoteDetails.module.css";

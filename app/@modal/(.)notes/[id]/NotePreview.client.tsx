@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { fetchNoteById } from "@/lib/api/notes";
+import { fetchNoteById } from "@/lib/api";
 import { formatDate } from "@/lib/formatDate";
 import Modal from "@/components/Modal/Modal";
 import css from "./NotePreview.module.css";
