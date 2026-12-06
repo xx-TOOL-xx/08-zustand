@@ -5,7 +5,7 @@ version of NoteHub. On top of homework 7 it adds SEO metadata and Open Graph
 tags for every important page, the Roboto font, a separate page for creating a
 note and a draft of that note that is saved as you type with Zustand.
 
-Live demo: VERCEL_URL
+Live demo: https://08-zustand-six-virid.vercel.app
 
 ## Stack
 
